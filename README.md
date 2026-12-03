@@ -1,65 +1,67 @@
 <p align="center">
-  <img src="docs/images/wenmind-logo.png" width="64" height="64" alt="WenMind 双引号标志">
+  <img src="docs/images/wenmind-logo.png" width="64" height="64" alt="WenMind quotation mark logo">
 </p>
 
 <h1 align="center">WenMind</h1>
 
-<p align="center">任务栏名言，随心可见。</p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
+
+<p align="center">A daily Chinese quote on your Windows 11 taskbar.</p>
 
 <p align="center">
-  <a href="https://github.com/leavestring/WenMind-Taskbar/releases/latest">下载 Windows x64 便携版</a>
+  <a href="https://github.com/leavestring/WenMind-Taskbar/releases/latest">Download the portable Windows x64 app</a>
 </p>
 
-![WenMind 每日一言，雾山桌面上的任务栏与名言卡片](docs/images/wenmind-banner.png)
+![WenMind taskbar quote and detail card on a misty mountain desktop](docs/images/wenmind-banner.png)
 
-WenMind 是一个 Windows 11 后台小程序。打开后，中文名言就出现在主屏任务栏的空档里。工作或学习时抬眼能看到一句，想读完整内容时点一下就好。
+WenMind runs in the background and displays a Chinese quote in the free space on your primary taskbar. Click the quote to read it in full.
 
-## 实机效果
+## On the taskbar
 
-![Windows 11 任务栏实机截图，WenMind 在系统托盘左侧显示带双引号标志的名言短句](docs/images/wenmind-taskbar-demo.png)
+![Windows 11 screenshot showing a WenMind quote just to the left of the system tray](docs/images/wenmind-taskbar-demo.png)
 
-任务栏只展示一行短句，长句会自动省略。点击短句可打开详情卡，查看全文、作者和出处，还可以复制或换一句。
+The taskbar shows a single line and truncates longer quotes. Click it to open a card with the full text, author, and source. From there you can copy the quote or pick another one.
 
-## 功能
+## Features
 
-- **每天一条或定时刷新**。默认按系统本地日期更新，也可设置 **1–1440 分钟**的刷新间隔。
-- **想换就换**。详情卡里的「换一句」会同时更新卡片和任务栏。固定间隔模式会从这次换句重新计时。
-- **在线取句，离线也能看**。优先从一言获取文学和哲学句子，请求失败或遇到近期看过的句子时使用内置句库。
-- **后台运行，随时开关**。从托盘切换任务栏文字、调整刷新间隔、设置登录时启动，或直接退出程序。
+- **Choose how often the quote changes.** The default is once per day, based on your local date. You can also set an interval of 1–1440 minutes.
+- **Get another quote at any time.** Click **换一句** (Next quote) to update both the card and the taskbar. In interval mode, this also restarts the timer.
+- **Read quotes offline.** WenMind requests literature and philosophy quotes from Hitokoto. If the request fails or returns a quote you have seen recently, the app picks one from its built-in collection.
+- **Control WenMind from the system tray.** Show or hide the taskbar text, change the refresh interval, enable launch at sign-in, or quit.
 
-## 开始使用
+## Getting started
 
-1. 到 [最新 Release](https://github.com/leavestring/WenMind-Taskbar/releases/latest) 下载 Windows x64 ZIP，解压整个文件夹。
-2. 双击 `WenMind.Daily.exe`。便携包附带所需的 .NET 运行时。
-3. 右键托盘里的 WenMind 双引号图标，在「设置」中调整刷新频率。图标可能位于托盘的 `^` 隐藏图标菜单里。
+1. Download the Windows x64 ZIP from the [latest release](https://github.com/leavestring/WenMind-Taskbar/releases/latest) and extract the entire archive.
+2. Double-click `WenMind.Daily.exe`. The portable package includes the .NET runtime.
+3. Right-click the WenMind quotation mark icon in the system tray and select **设置…** (Settings) to adjust the refresh interval. If the icon is hidden, click the tray’s **^** arrow.
 
-停用时可在托盘菜单选择「隐藏任务栏文字」或「退出」。隐藏后仍可从托盘查看名言。当前名言和设置保存在 `%LocalAppData%\WenMind\Daily`，重启时会继续使用。
+Choose **隐藏任务栏文字** (Hide taskbar text) to keep reading quotes from the tray, or **退出** (Quit) to close the app. WenMind saves the current quote and settings in `%LocalAppData%\WenMind\Daily` and restores them on restart.
 
-### 显示范围
+### Taskbar support
 
-目前支持 **Windows 11 主屏的底部任务栏**。当任务栏开启自动隐藏、屏幕进入全屏或可用空间不足时，可以从托盘查看名言。Windows 快速设置也可能暂时挡住文字。本机测试中，按 `Esc` 或 `Win+A` 关闭快速设置，比再次点击右下角的托盘按钮更容易立即恢复。
+WenMind supports the **bottom taskbar on the primary Windows 11 display**. Open the quote from the tray when the taskbar is set to auto-hide, an app is in full screen, or there is too little free space. Windows Quick Settings can temporarily cover the quote. In local testing, the quote reappeared more reliably when Quick Settings was dismissed with `Esc` or `Win+A` than when the tray button was clicked again.
 
-## 名言来源与致谢
+## Quote source and credits
 
-WenMind 接入 **一言 Hitokoto 语句 API**。应用请求 `https://v1.hitokoto.cn/` 的文学（`c=d`）与哲学（`c=k`）分类，从返回的 JSON 中读取名言、作者和出处。[一言 API 文档](https://developer.hitokoto.cn/sentence/)
+WenMind uses the Hitokoto API at `https://v1.hitokoto.cn/`. It requests the literature (`c=d`) and philosophy (`c=k`) categories and reads the quote, author, and source from the JSON response. [Hitokoto API documentation](https://developer.hitokoto.cn/sentence/)
 
-感谢萌创团队运营一言公益服务，也感谢为一言语句库投稿和参与维护的贡献者。[一言 Hitokoto](https://hitokoto.cn/)
+Thanks to the 萌创 team for running Hitokoto as a public service and to everyone who submits and maintains quotes. [Hitokoto](https://hitokoto.cn/)
 
-## 开发与构建
+## Development and build
 
-桌面应用使用 **C#、.NET 10 和 WPF**。安装 .NET 10 SDK 后，在仓库根目录执行以下命令。
+WenMind uses C#, .NET 10, and WPF. With the .NET 10 SDK installed, run the app from the repository root.
 
 ```powershell
 dotnet run --project windows/WenMind.Daily.csproj
 ```
 
-构建自包含 Windows x64 便携包。
+To build a self-contained Windows x64 package, run the following command.
 
 ```powershell
 dotnet publish windows/WenMind.Daily.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -o windows/dist/WenMind-Taskbar-win-x64
 ```
 
-程序源码位于 [windows/](windows/)，使用与构建细节见 [Windows 说明](windows/README.md)。
+See the [Windows guide](windows/README.md) for usage and packaging details. The source code is in [windows/](windows/).
 
 ## License
 
