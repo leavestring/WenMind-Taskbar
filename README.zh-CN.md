@@ -9,33 +9,47 @@
 <p align="center">任务栏名言，随心可见。</p>
 
 <p align="center">
-  <a href="https://github.com/leavestring/WenMind-Taskbar/releases/latest">下载 Windows x64 便携版</a>
+  <a href="https://github.com/leavestring/WenMind-Taskbar/releases/latest">下载 Windows x64 便携版</a> ·
+  <a href="#开发与构建">从源码运行 v0.2.0</a> ·
+  <a href="windows/README.zh-CN.md">Windows 使用指南</a>
 </p>
 
-![WenMind 每日一言，雾山桌面上的任务栏与名言卡片](docs/images/wenmind-banner.png)
+![Windows 11 任务栏实机截图，WenMind 在系统托盘左侧显示一行中文名言](docs/images/wenmind-taskbar-demo.png)
 
-WenMind 是一个 Windows 11 后台小程序。打开后，中文名言就出现在主屏任务栏的空档里。工作或学习时抬眼能看到一句，想读完整内容时点一下就好。
+WenMind 在 Windows 11 主屏任务栏的空白处显示一句中文名言。鼠标悬停就能读到全文和出处，点击短句可以打开详情卡。
 
-## 实机效果
+## v0.2.0 界面预览
 
-![Windows 11 任务栏实机截图，WenMind 在系统托盘左侧显示带双引号标志的名言短句](docs/images/wenmind-taskbar-demo.png)
+下方截图来自当前源码版。便携包的版本和功能请查看 [发布记录](https://github.com/leavestring/WenMind-Taskbar/releases)。
 
-任务栏只展示一行短句，长句会自动省略。点击短句可打开详情卡，查看全文、作者和出处，还可以复制或换一句。
+### 读到喜欢的句子，收藏或固定
 
-## 功能
+<p align="center">
+  <img src="docs/images/wenmind-reader.png" width="48%" alt="浅色详情卡展示李白的诗句，下方可收藏、复制或换一句">
+  <img src="docs/images/wenmind-reader-dark.png" width="48%" alt="深色详情卡展示已收藏并固定的苏轼词句">
+</p>
 
-- **每天一条或定时刷新**。默认按系统本地日期更新，也可设置 **1–1440 分钟**的刷新间隔。
-- **想换就换**。详情卡里的「换一句」会同时更新卡片和任务栏。固定间隔模式会从这次换句重新计时。
-- **在线取句，离线也能看**。优先从一言获取文学和哲学句子，请求失败或遇到近期看过的句子时使用内置句库。
-- **后台运行，随时开关**。从托盘切换任务栏文字、调整刷新间隔、设置登录时启动，或直接退出程序。
+点爱心收藏，点图钉让这句话留在任务栏上，重启后依然保留。取消固定或点「换一句」即可恢复自动更新。详情卡跟随 Windows 切换浅色和深色主题。
+
+### 找回看过的句子
+
+<p align="center">
+  <img src="docs/images/wenmind-library.png" width="48%" alt="我的句库，可搜索收藏与最近看过的名言，或将某句设为当前">
+  <img src="docs/images/wenmind-settings.png" width="44%" alt="设置界面，展示 15 分钟刷新间隔、离线模式和复制选项">
+</p>
+
+- **句库**。从详情卡或托盘打开「我的收藏」或「最近看过」，按正文、作者或出处搜索。最近记录保留 50 条不重复的名言，点「设为当前」就能把它放回任务栏。
+- **刷新频率**。默认每天更新一次，也可设为每隔 1–1440 分钟刷新。手动换句后，固定间隔重新计时。
+- **离线阅读**。一言服务不可用时自动切换到内置句库。开启「仅使用本地句库」后，换句无需联网。
+- **复制格式**。默认复制全文和出处，关闭「复制时附带作者与出处」即可只复制正文。
 
 ## 开始使用
 
-1. 到 [最新 Release](https://github.com/leavestring/WenMind-Taskbar/releases/latest) 下载 Windows x64 ZIP，解压整个文件夹。
-2. 双击 `WenMind.Daily.exe`。便携包附带所需的 .NET 运行时。
-3. 右键托盘里的 WenMind 双引号图标，在「设置」中调整刷新频率。图标可能位于托盘的 `^` 隐藏图标菜单里。
+1. 从 [最新发布页](https://github.com/leavestring/WenMind-Taskbar/releases/latest) 下载 Windows x64 ZIP，解压整个文件夹。升级前先从托盘退出旧版。
+2. 双击 `WenMind.Daily.exe`。便携包已包含所需的 .NET 运行时。
+3. 右键托盘里的双引号图标，可以打开设置、隐藏任务栏文字、切换登录时启动或退出。若找不到图标，点开托盘的 `^` 隐藏图标菜单。
 
-停用时可在托盘菜单选择「隐藏任务栏文字」或「退出」。隐藏后仍可从托盘查看名言。当前名言和设置保存在 `%LocalAppData%\WenMind\Daily`，重启时会继续使用。
+当前名言、偏好设置、收藏和最近记录保存在本机的 `%LocalAppData%\WenMind\Daily` 目录中。快捷键和各数据文件的用途见 [Windows 使用指南](windows/README.zh-CN.md)。
 
 ### 显示范围
 
