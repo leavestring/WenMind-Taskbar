@@ -18,6 +18,12 @@ internal partial class QuoteStrip : Window
     public void SetQuote(Quote quote)
     {
         Excerpt.Text = quote.Text.ReplaceLineEndings(" ");
+        QuoteButton.ToolTip = new System.Windows.Controls.TextBlock
+        {
+            MaxWidth = 320,
+            TextWrapping = TextWrapping.Wrap,
+            Text = quote.CopyText(plain: false),
+        };
         AutomationProperties.SetName(QuoteButton, $"查看名言，{Excerpt.Text}");
     }
 

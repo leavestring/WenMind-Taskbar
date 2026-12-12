@@ -5,7 +5,7 @@
         Title="WenMind 任务栏一言" Width="286" Height="34" MinWidth="0" MinHeight="0"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True">
-    <Button x:Name="QuoteButton" Focusable="False" Padding="8,0" Cursor="Hand"
+    <Button x:Name="QuoteButton" Style="{x:Null}" Focusable="False" Padding="8,0" Cursor="Hand"
             AutomationProperties.Name="查看名言" ToolTip="查看名言">
         <Button.Template>
             <ControlTemplate TargetType="Button">

@@ -11,17 +11,28 @@ internal sealed class LocalState
 {
     private const string StartupKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string StartupEntry = "WenMindDaily";
-    private readonly string directory = Path.Combine(
+    private readonly string directory;
+
+    public LocalState(string? directory = null) => this.directory = directory ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WenMind", "Daily");
 
-    public T? Read<T>(string name) where T : class
+    public T? Read<T>(string name) where T : class => Read<T>(name, out _);
+
+    public T? Read<T>(string name, out bool failed) where T : class
     {
+        failed = false;
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(directory, name)));
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(directory, name)))
+                ?? throw new JsonException("Unexpected null value.");
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            failed = true;
             Debug.WriteLine(ex);
             return null;
         }

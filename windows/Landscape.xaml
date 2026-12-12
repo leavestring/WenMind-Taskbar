@@ -1,0 +1,61 @@
+<Viewbox x:Class="WenMind.Daily.Landscape" x:ClassModifier="internal"
+         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         Stretch="Fill" IsHitTestVisible="False" Focusable="False">
+    <Canvas Width="450" Height="106" ClipToBounds="True">
+        <Canvas.Resources>
+            <LinearGradientBrush x:Key="Mist" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="White" Offset=".1" />
+                <GradientStop Color="#15FFFFFF" Offset="1" />
+            </LinearGradientBrush>
+            <PathGeometry x:Key="Pine" Figures="M5,0 L4,4 2,7 4,6 1,11 4,10 2,14 0,16 4.5,15 4.5,20 5.5,20 5.5,15 10,16 6,10 9,11 6,6 8,7 Z" />
+            <Style TargetType="Path" x:Key="Tree">
+                <Setter Property="Fill" Value="{DynamicResource Ink}" />
+                <Setter Property="Data" Value="{StaticResource Pine}" />
+                <Setter Property="Stretch" Value="Fill" />
+            </Style>
+        </Canvas.Resources>
+        <Ellipse Canvas.Left="316" Canvas.Top="11" Width="30" Height="30" Opacity=".88"
+                 Fill="{DynamicResource Sun}" OpacityMask="{StaticResource Mist}" />
+        <!-- Peaks beyond the water -->
+        <Path Fill="{DynamicResource Ink}" Opacity=".21" OpacityMask="{StaticResource Mist}"
+              Data="M0 51 L34 47 42 43 56 47 75 42 89 49 105 47 119 53 139 52 167 60 189 54 201 55 223 43 232 41 240 36 257 41 265 40 276 44 292 40 298 36 306 37 318 29 328 32 337 29 350 32 386 18 399 20 403 17 408 17 420 10 437 14 450 8 V82 H0 Z" />
+        <Path Fill="{DynamicResource Ink}" Opacity=".35" OpacityMask="{StaticResource Mist}"
+              Data="M160 76 L194 65 212 65 230 59 258 56 279 49 306 52 320 48 329 43 337 42 347 36 355 36 367 28 373 29 381 24 390 29 398 31 411 37 450 44 V80 Z" />
+        <Path Fill="{DynamicResource Ink}" Opacity=".48" OpacityMask="{StaticResource Mist}"
+              Data="M0 29 L9 32 18 31 31 38 37 37 45 43 56 45 63 49 85 55 94 54 102 57 110 55 123 59 132 58 157 65 172 66 192 71 236 75 H0 Z" />
+        <Path Fill="{DynamicResource Ink}" Opacity=".48" OpacityMask="{StaticResource Mist}"
+              Data="M227 78 L268 65 301 62 336 51 350 52 358 48 370 46 394 31 403 30 413 25 420 25 435 16 439 17 450 10 V78 Z" />
+        <Path Fill="{DynamicResource Ink}" Opacity=".63" OpacityMask="{StaticResource Mist}"
+              Data="M0 43 Q14 52 29 52 L53 61 61 60 81 68 108 70 127 75 152 78 164 82 H0 Z M280 76 Q316 76 346 64 L368 60 389 51 397 50 403 46 412 45 424 40 433 39 450 34 V79 Z" />
+        <!-- Swallows -->
+        <Path Fill="{DynamicResource Secondary}"
+              Data="M246 24 Q250 23 253 26 Q255 21 262 20 Q256 22 253 28 Q250 25 246 24 Z M265 30 Q269 29 271 31 Q272 27 277 27 Q273 28 271 33 Q269 31 265 30 Z M229 35 Q232 34 234 36 Q236 32 241 32 Q236 34 234 38 Z" />
+        <!-- Reflections and fishing skiff -->
+        <Path Stroke="{DynamicResource Ink}" StrokeThickness=".75" Opacity=".28"
+              Data="M0 82 H136 M143 82 H183 M118 86 H155 M170 91 H225 M182 94 H208 M234 81 H272 M262 78 H382 M313 83 H413 M298 86 H348 M265 90 H301 M316 93 H449 M59 96 H154 M0 100 H102" />
+        <Path Stroke="{DynamicResource Sun}" StrokeThickness="1.2" Opacity=".58"
+              Data="M318 80 H336 M323 84 H344 M315 88 H333 M327 91 H338" />
+        <Path Fill="{DynamicResource Accent}"
+              Data="M180 80 Q190 83 215 80 L209 84 H186 Z M191 80 Q193 69 203 76 L206 80 Z M186 81 L186 75 188 72 189 81 Z M184 73 L188 70 191 73 Z" />
+        <Path Stroke="{DynamicResource Accent}" StrokeThickness=".8" Data="M191 74 L178 85" />
+        <Path Fill="{DynamicResource Ink}" Opacity=".68" OpacityMask="{StaticResource Mist}"
+              Data="M0 61 L24 68 29 68 41 73 66 79 91 90 109 94 129 100 H0 Z M286 102 L335 95 369 85 398 78 411 70 424 66 450 50 V106 Z" />
+        <Canvas Opacity=".7">
+            <Path Style="{StaticResource Tree}" Canvas.Left="6" Canvas.Top="41" Height="26" Width="9" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="15" Canvas.Top="53" Height="17" Width="7" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="28" Canvas.Top="50" Height="23" Width="8" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="42" Canvas.Top="64" Height="13" Width="6" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="47" Canvas.Top="62" Height="15" Width="7" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="71" Canvas.Top="76" Height="9" Width="4" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="380" Canvas.Top="72" Height="11" Width="5" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="390" Canvas.Top="64" Height="17" Width="6" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="398" Canvas.Top="56" Height="23" Width="8" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="405" Canvas.Top="60" Height="15" Width="6" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="417" Canvas.Top="48" Height="23" Width="9" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="426" Canvas.Top="50" Height="15" Width="7" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="434" Canvas.Top="24" Height="39" Width="13" />
+            <Path Style="{StaticResource Tree}" Canvas.Left="444" Canvas.Top="34" Height="27" Width="10" />
+        </Canvas>
+    </Canvas>
+</Viewbox>

@@ -1,10 +1,10 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,27 +12,36 @@ namespace WenMind.Daily;
 
 internal sealed record Quote(string Text, string Author, string Work, string Provider)
 {
+    [JsonIgnore]
     public string Attribution => string.Join("  /  ",
         new[] { Author, Work.Equals(Author, StringComparison.Ordinal) ? "" : Work }
             .Where(value => value.Length > 0));
+
+    public static bool IsValid(Quote? quote) =>
+        quote is { Author: not null, Work: not null, Provider: not null } && !string.IsNullOrWhiteSpace(quote.Text);
+
+    public string CopyText(bool plain) => plain || Attribution.Length == 0 ? Text : $"{Text}\n—— {Attribution}";
 }
 
-internal sealed record DailyQuote(DateOnly Date, Quote Quote, DateTimeOffset? RefreshedAt = null)
+internal sealed record DailyQuote(DateOnly Date, Quote Quote, DateTimeOffset? RefreshedAt = null, bool Pinned = false)
 {
     public bool NeedsRefresh(DateTimeOffset now, int? minutes) =>
-        minutes is { } interval
+        !Pinned && (minutes is { } interval
             ? RefreshedAt is not { } refreshed || refreshed > now || now - refreshed >= TimeSpan.FromMinutes(interval)
-            : Date != DateOnly.FromDateTime(now.DateTime);
+            : Date != DateOnly.FromDateTime(now.DateTime));
+
+    public DailyQuote TogglePin(DateTimeOffset now) =>
+        new(DateOnly.FromDateTime(now.DateTime), Quote, now, !Pinned);
 }
 
-internal sealed class QuoteService(LocalState state) : IDisposable
+internal sealed class QuoteService(LocalState state, HttpMessageHandler? handler = null) : IDisposable
 {
     private const string CacheName = "daily.json";
-    private const int RecentLimit = 8;
-    private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromSeconds(2);
-    private readonly HttpClient client = new() { Timeout = TimeSpan.FromSeconds(4) };
-    private readonly Queue<string> recent = new(RecentLimit);
-    private long lastRequest;
+    private const int MinimumRequestMs = 2_000;
+    private const int FailureBackoffMs = 30_000;
+    private readonly HttpClient client = new(handler ?? new HttpClientHandler()) { Timeout = TimeSpan.FromSeconds(4) };
+    public QuoteLibrary Library { get; } = new(state);
+    private long nextRequestAt;
 
     private static readonly Quote[] LocalQuotes =
     [
@@ -65,7 +74,7 @@ internal sealed class QuoteService(LocalState state) : IDisposable
     public DailyQuote? ReadCache(DateTimeOffset now)
     {
         DailyQuote? saved = state.Read<DailyQuote>(CacheName);
-        if (saved?.Quote is not { Text.Length: > 0, Author: not null, Work: not null, Provider: not null })
+        if (saved is null || !Quote.IsValid(saved.Quote))
             return null;
 
         if (saved.RefreshedAt is null && saved.Date == DateOnly.FromDateTime(now.DateTime))
@@ -74,27 +83,20 @@ internal sealed class QuoteService(LocalState state) : IDisposable
             state.Write(CacheName, saved);
         }
 
-        Remember(saved.Quote.Text);
+        Library.Remember(saved.Quote);
         return saved;
     }
 
-    public void Save(DailyQuote quote)
+    public bool Save(DailyQuote quote)
     {
-        Remember(quote.Quote.Text);
-        state.Write(CacheName, quote);
+        bool cached = state.Write(CacheName, quote);
+        return Library.Remember(quote.Quote) && cached;
     }
 
-    private void Remember(string text)
+    public async Task<Quote> FetchNextAsync(bool daily, bool offlineOnly, CancellationToken cancellation)
     {
-        if (recent.Count == RecentLimit)
-            recent.Dequeue();
-        recent.Enqueue(text);
-    }
-
-    public async Task<Quote> FetchNextAsync(bool daily, CancellationToken cancellation)
-    {
-        string[] shown = recent.ToArray();
-        Quote? online = await FetchAsync(cancellation).ConfigureAwait(false);
+        string[] shown = Library.History.Take(8).Select(q => q.Text).ToArray();
+        Quote? online = offlineOnly ? null : await FetchAsync(cancellation).ConfigureAwait(false);
         cancellation.ThrowIfCancellationRequested();
         if (online is not null && !shown.Contains(online.Text))
             return online;
@@ -109,13 +111,12 @@ internal sealed class QuoteService(LocalState state) : IDisposable
 
     private async Task<Quote?> FetchAsync(CancellationToken cancellation)
     {
+        // Fast repeated clicks should still produce a quote, even while the API is unavailable.
+        if (Environment.TickCount64 < nextRequestAt)
+            return null;
+        nextRequestAt = Environment.TickCount64 + MinimumRequestMs;
         try
         {
-            TimeSpan delay = MinimumRequestInterval - Stopwatch.GetElapsedTime(lastRequest);
-            if (delay > TimeSpan.Zero)
-                await Task.Delay(delay, cancellation).ConfigureAwait(false);
-
-            lastRequest = Stopwatch.GetTimestamp();
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             timeout.CancelAfter(client.Timeout);
             using HttpResponseMessage response = await client.GetAsync(
@@ -131,9 +132,10 @@ internal sealed class QuoteService(LocalState state) : IDisposable
                 ? new Quote(text, ReadString(root, "from_who"), ReadString(root, "from"), "一言 Hitokoto")
                 : null;
         }
-        catch (Exception ex) when (!cancellation.IsCancellationRequested &&
-            ex is HttpRequestException or OperationCanceledException or JsonException or IOException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or IOException)
         {
+            cancellation.ThrowIfCancellationRequested();
+            nextRequestAt = Environment.TickCount64 + FailureBackoffMs;
             Debug.WriteLine(ex);
             return null;
         }

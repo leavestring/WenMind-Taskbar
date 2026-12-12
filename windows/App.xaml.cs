@@ -16,7 +16,7 @@ public partial class App : Application
     private const string SettingsName = "settings.json";
     private static readonly TimeSpan PlacementGracePeriod = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan QuickSettingsRetryPeriod = TimeSpan.FromSeconds(2);
-    private readonly LocalState state = new();
+    private readonly LocalState state;
     private readonly CancellationTokenSource shutdown = new();
     private readonly DispatcherTimer timer = new(DispatcherPriority.Background)
     {
@@ -47,7 +47,11 @@ public partial class App : Application
     private long quickSettingsClosedAt;
     private AppSettings settings = new();
     private bool checkingPlacement;
-    private bool loadingQuote;
+    private CancellationTokenSource? pendingQuote;
+
+    public App() : this(new LocalState()) { }
+
+    internal App(LocalState state) => this.state = state;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -85,10 +89,13 @@ public partial class App : Application
 
     private void CreateTray()
     {
-        using var resource = GetResourceStream(new Uri("wenmind.ico", UriKind.Relative)).Stream;
+        using var resource = GetResourceStream(new Uri("/WenMind.Daily;component/wenmind.ico", UriKind.Relative)).Stream;
         using var original = new Icon(resource);
         icon = (Icon)original.Clone();
         var openItem = new Forms.ToolStripMenuItem("查看名言", null, (_, _) => OpenDetails());
+        var nextItem = new Forms.ToolStripMenuItem("换一句", null, (_, _) => _ = RefreshQuoteAsync(manual: true));
+        var favoritesItem = new Forms.ToolStripMenuItem("我的收藏", null, (_, _) => OpenLibrary(true));
+        var recentItem = new Forms.ToolStripMenuItem("最近看过", null, (_, _) => OpenLibrary(false));
         visibilityItem = new Forms.ToolStripMenuItem(VisibilityLabel, null, (_, _) => ToggleStrip());
         var settingsItem = new Forms.ToolStripMenuItem("设置…", null, (_, _) => OpenSettings());
         startupItem = new Forms.ToolStripMenuItem("登录时启动", null, (_, _) => ToggleLoginStartup())
@@ -97,8 +104,13 @@ public partial class App : Application
         };
         var exitItem = new Forms.ToolStripMenuItem("退出", null, (_, _) => Shutdown());
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.AddRange([openItem, visibilityItem, settingsItem, startupItem, new Forms.ToolStripSeparator(), exitItem]);
-        menu.Opening += (_, _) => startupItem.Checked = LocalState.StartupEnabled();
+        menu.Items.AddRange([openItem, nextItem, favoritesItem, recentItem, new Forms.ToolStripSeparator(),
+            visibilityItem, settingsItem, startupItem, new Forms.ToolStripSeparator(), exitItem]);
+        menu.Opening += (_, _) =>
+        {
+            startupItem.Checked = LocalState.StartupEnabled();
+            nextItem.Enabled = pendingQuote is null;
+        };
         tray = new Forms.NotifyIcon
         {
             Icon = icon,
@@ -126,24 +138,28 @@ public partial class App : Application
 
     private void OpenSettings()
     {
+        card?.Close();
         if (settingsWindow is not null)
         {
             settingsWindow.Activate();
             return;
         }
 
-        settingsWindow = new RefreshSettingsWindow(settings.RefreshMinutes, SaveRefreshMinutes);
+        settingsWindow = new RefreshSettingsWindow(settings, SaveSettings);
         settingsWindow.Closed += (_, _) => settingsWindow = null;
         settingsWindow.Show();
         settingsWindow.Activate();
     }
 
-    private bool SaveRefreshMinutes(int? minutes)
+    private bool SaveSettings(AppSettings preferences)
     {
-        AppSettings updated = settings with { RefreshMinutes = minutes };
+        // The tray can toggle visibility while the settings window is open.
+        AppSettings updated = preferences with { ShowStrip = settings.ShowStrip };
         if (!state.Write(SettingsName, updated))
             return false;
 
+        if (settings.OfflineOnly != updated.OfflineOnly)
+            CancelPendingQuote();
         settings = updated;
         UpdateCard();
         Refresh();
@@ -166,30 +182,62 @@ public partial class App : Application
 
     private async Task RefreshQuoteAsync(bool manual = false)
     {
-        if (loadingQuote || (!manual && daily?.NeedsRefresh(DateTimeOffset.Now, settings.RefreshMinutes) == false))
+        if (pendingQuote is not null || (!manual && daily?.NeedsRefresh(DateTimeOffset.Now, settings.RefreshMinutes) == false))
             return;
 
-        loadingQuote = true;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
+        pendingQuote = request;
         card?.SetRefreshing(true);
         try
         {
-            Quote next = await service.FetchNextAsync(!manual && settings.RefreshMinutes is null, shutdown.Token);
+            Quote next = await service.FetchNextAsync(!manual && settings.RefreshMinutes is null,
+                settings.OfflineOnly, request.Token);
             var now = DateTimeOffset.Now;
-            if (shutdown.IsCancellationRequested || (!manual && daily?.NeedsRefresh(now, settings.RefreshMinutes) == false))
+            if (request.IsCancellationRequested || (!manual && daily?.NeedsRefresh(now, settings.RefreshMinutes) == false))
                 return;
 
-            daily = new DailyQuote(DateOnly.FromDateTime(now.DateTime), next, now);
-            service.Save(daily);
-            ShowCurrentQuote(next);
+            UseQuote(next);
         }
-        catch (OperationCanceledException) when (shutdown.IsCancellationRequested)
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
         {
         }
         finally
         {
-            loadingQuote = false;
-            card?.SetRefreshing(false);
+            if (pendingQuote == request)
+            {
+                pendingQuote = null;
+                card?.SetRefreshing(false);
+            }
         }
+    }
+
+    private void CancelPendingQuote()
+    {
+        pendingQuote?.Cancel();
+        pendingQuote = null;
+        card?.SetRefreshing(false);
+    }
+
+    private void UseQuote(Quote quote)
+    {
+        var now = DateTimeOffset.Now;
+        SetCurrent(new DailyQuote(DateOnly.FromDateTime(now.DateTime), quote, now));
+    }
+
+    private void TogglePin()
+    {
+        if (daily is null)
+            return;
+        CancelPendingQuote();
+        SetCurrent(daily.TogglePin(DateTimeOffset.Now));
+    }
+
+    private void SetCurrent(DailyQuote current)
+    {
+        daily = current;
+        if (!service.Save(daily))
+            tray?.ShowBalloonTip(2500, "WenMind", "当前名言或最近记录未能保存，重启后可能丢失。", Forms.ToolTipIcon.Info);
+        ShowCurrentQuote(current.Quote);
     }
 
     private void ShowCurrentQuote(Quote quote)
@@ -323,17 +371,27 @@ public partial class App : Application
     {
         if (card is null)
         {
-            card = new QuoteCard(() => _ = RefreshQuoteAsync(manual: true));
+            card = new QuoteCard(service.Library, () => _ = RefreshQuoteAsync(manual: true),
+                quote =>
+                {
+                    CancelPendingQuote();
+                    UseQuote(quote);
+                }, OpenSettings, TogglePin);
             card.Closed += (_, _) => card = null;
         }
 
         UpdateCard();
-        card.SetRefreshing(loadingQuote);
+        card.SetRefreshing(pendingQuote is not null);
         card.OpenNear(slot);
     }
 
-    private void UpdateCard() =>
-        card?.SetQuote(daily?.Quote, settings.RefreshMinutes is null);
+    private void OpenLibrary(bool favorites)
+    {
+        OpenDetails();
+        card?.ShowLibrary(favorites);
+    }
+
+    private void UpdateCard() => card?.SetQuote(daily, settings);
 
     private void ThemeChanged(object sender, UserPreferenceChangedEventArgs e) =>
         _ = Dispatcher.InvokeAsync(() => Palette.Apply(Resources));

@@ -1,6 +1,7 @@
 namespace WenMind.Daily;
 
-internal sealed record AppSettings(bool ShowStrip = true, int? RefreshMinutes = null)
+internal sealed record AppSettings(bool ShowStrip = true, int? RefreshMinutes = null,
+    bool OfflineOnly = false, bool PlainCopy = false)
 {
     public const int MinimumMinutes = 1;
     public const int MaximumMinutes = 1440;

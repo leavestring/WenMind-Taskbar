@@ -13,3 +13,5 @@ Thumbs.db
 /windows/bin/
 /windows/obj/
 /windows/dist/
+/tests/bin/
+/tests/obj/
